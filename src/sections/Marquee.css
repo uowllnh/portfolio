@@ -1,0 +1,61 @@
+/* Marquee section */
+
+.marquee {
+  padding: clamp(30px, 6vw, 70px) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.marquee__row {
+  display: flex;
+  overflow: hidden;
+}
+
+.marquee__track {
+  display: flex;
+  flex-shrink: 0;
+  animation: marquee 32s linear infinite;
+  will-change: transform;
+}
+
+.marquee__row.is-reverse .marquee__track {
+  animation-direction: reverse;
+}
+
+.marquee__row.is-reverse .marquee__item {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.55);
+}
+
+.marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-right: 0.5em;
+  font-size: clamp(48px, 8vw, 140px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.marquee__item i {
+  font-style: normal;
+  font-size: 0.45em;
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+}
+
+@keyframes marquee {
+  from { translate: 0 0; }
+  to { translate: -50% 0; }
+}
+
+/* ---------- responsive ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track {
+    animation: none !important;
+  }
+}

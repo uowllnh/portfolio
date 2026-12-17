@@ -1,0 +1,241 @@
+/* Hero section */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 110px var(--pad) 36px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.hero__copy {
+  position: relative;
+  z-index: 2;
+}
+
+.hero__eyebrow {
+  margin: 0 0 28px;
+  color: var(--muted);
+}
+
+.hero__title {
+  margin: 0;
+  font-size: clamp(52px, 8vw, 148px);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+}
+
+.hero__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.05em;
+}
+
+.hero__line > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+.hero__meta {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 32px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+}
+
+.hero__meta p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.hero__status {
+  justify-self: end;
+  color: var(--fg) !important;
+}
+
+/* 3D Y monogram */
+.y3d {
+  --box: clamp(260px, 38vw, 620px);
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: var(--box);
+  height: var(--box);
+  perspective: 1400px;
+  pointer-events: none;
+}
+
+.y3d__scroll,
+.y3d__intro,
+.y3d__mouse,
+.y3d__idle,
+.y3d__letter {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.y3d__idle {
+  animation: y-idle 9s ease-in-out infinite;
+}
+
+@keyframes y-idle {
+  0%, 100% { transform: rotateY(-22deg) rotateX(8deg); }
+  50% { transform: rotateY(22deg) rotateX(-6deg); }
+}
+
+.y3d__letter {
+  --step: 0.0042em;
+  font-size: calc(var(--box) * 0.92);
+  /* 두께의 중간을 회전 축으로 */
+  transform: translateZ(calc(var(--step) * 14));
+}
+
+.y3d__layer,
+.y3d__glow {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  transform: translateZ(calc(var(--step) * var(--i) * -1));
+  backface-visibility: visible;
+  user-select: none;
+}
+
+.y3d__layer.is-front {
+  background: linear-gradient(
+    155deg,
+    #ffffff 8%,
+    #e9e9e4 38%,
+    #a9a9a3 70%,
+    #6f6f6a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.y3d__glow {
+  color: var(--accent);
+  filter: blur(70px);
+  opacity: 0.35;
+}
+
+.y3d__orbit {
+  position: absolute;
+  inset: -6%;
+  transform-style: preserve-3d;
+  transform: rotateZ(-18deg) rotateX(74deg);
+}
+
+.y3d__ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+}
+
+.y3d__spin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: orbit-spin 8s linear infinite;
+}
+
+.y3d__sphere {
+  --size: 9%;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #f6ffd8 0%, var(--accent) 32%, #6f9410 72%, #2c3b05 100%);
+  box-shadow: 0 0 40px rgba(200, 255, 46, 0.45);
+  animation: sphere-face 8s linear infinite;
+}
+
+.y3d__sphere.is-small {
+  --size: 4%;
+  right: auto;
+  left: 0;
+  background: radial-gradient(circle at 32% 30%, #ffffff 0%, #d9d9d4 40%, #5d5d58 100%);
+  box-shadow: none;
+  animation-name: sphere-face-left;
+}
+
+@keyframes orbit-spin {
+  to { transform: rotateZ(360deg); }
+}
+
+/* 공전하는 동안 구가 항상 정면을 보도록 회전을 상쇄 */
+@keyframes sphere-face {
+  from { transform: translate(50%, -50%) rotateZ(0deg) rotateX(-74deg); }
+  to { transform: translate(50%, -50%) rotateZ(-360deg) rotateX(-74deg); }
+}
+
+@keyframes sphere-face-left {
+  from { transform: translate(-50%, -50%) rotateZ(0deg) rotateX(-74deg); }
+  to { transform: translate(-50%, -50%) rotateZ(-360deg) rotateX(-74deg); }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    align-content: center;
+    padding-top: 90px;
+    padding-bottom: 120px;
+  }
+
+  .y3d {
+    --box: min(72vw, 46svh);
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__title {
+    font-size: 15vw;
+  }
+
+  .hero__meta {
+    grid-template-columns: 1fr auto;
+  }
+
+  .hero__meta .pill-btn {
+    justify-self: start;
+  }
+
+  .hero__meta > p:first-child {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .y3d__idle,
+  .y3d__spin,
+  .y3d__sphere {
+    animation: none !important;
+  }
+}

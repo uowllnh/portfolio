@@ -1,218 +1,52 @@
-// src/App.tsx
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import "./App.css";
-import Lottie from "./components/LottieSection";
-import useInView from "./hooks/useInView";
-import IndexAnim from "./assets/index.json";
-import InfoAnim from "./assets/info(no_txt).json";
-import ProjectsAnim from "./assets/Projects(no_txt).json";
-import ThanksAnim from "./assets/Thanks.json";
-import velIcon from "./assets/logos/vel.svg";
-import gitIcon from "./assets/logos/git.svg";
-import arrow from "./assets/logos/arrow.svg";
-import FloatingActions from "./components/Floating";
-import InfoTxt from "./components/info_txt";
-import ProjectSection from "./components/ProjectSection";
-import { seedAllProjects } from "./api/seedProject";
+import { useCallback, useEffect, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+// CSS 순서 유지: detail → base → modal 오버라이드 → (각 섹션 CSS는 컴포넌트에서 import)
+import "./styles/detail.css";
+import "./styles/base.css";
+import "./styles/project-modal.css";
+import Preloader from "./sections/Preloader";
+import Cursor from "./sections/Cursor";
+import Header from "./sections/Header";
+import Hero from "./sections/Hero";
+import Manifesto from "./sections/Manifesto";
+import Marquee from "./sections/Marquee";
+import Works from "./sections/Works";
+import About from "./sections/About";
+import Contact from "./sections/Contact";
+import useScrollReveals from "./hooks/useScrollReveals";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const prefersReducedMotion =
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function App() {
-  const queryClient = useQueryClient();
-  const [selected, setSelected] = useState<"personal" | "team">("personal");
+  // 모션 줄이기 설정이면 프리로더를 건너뜁니다.
+  const [ready, setReady] = useState(prefersReducedMotion);
+  const handleLoaded = useCallback(() => setReady(true), []);
 
-  const seedProjectsMutation = useMutation({
-    mutationFn: async () => {
-      const result = await seedAllProjects();
+  useScrollReveals();
 
-      if (!result.ok) {
-        throw result.error instanceof Error
-          ? result.error
-          : new Error("프로젝트 데이터 저장에 실패했습니다.");
-      }
-
-      return result;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
-    },
-  });
-
-  const scrollToSection = (targetId: string) => {
-    document.getElementById(targetId)?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
-
-  const scrollToNextSection = (fromId: string) => {
-    const from = document.getElementById(fromId);
-    if (!from) return;
-    // 다음 형제 section 찾기
-    let next = from.nextElementSibling as HTMLElement | null;
-    while (next && next.tagName !== "SECTION") {
-      next = next.nextElementSibling as HTMLElement | null;
-    }
-    if (next) {
-      next.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      // 🔁 마지막이면 첫 프레임으로
-      scrollToSection("frame1");
-    }
-  };
-
-  const s1 = useInView<HTMLElement>();
-  const s4 = useInView<HTMLElement>();
-  const seedStatus = seedProjectsMutation.isPending
-    ? "저장 중..."
-    : seedProjectsMutation.isSuccess
-      ? "Firebase 저장 완료"
-      : seedProjectsMutation.isError
-        ? `저장 실패: ${seedProjectsMutation.error.message}`
-        : "";
+  useEffect(() => {
+    if (ready) ScrollTrigger.refresh();
+  }, [ready]);
 
   return (
-    <div className="outer">
-      <section
-        ref={s1.ref}
-        className={`section_W ${s1.inView ? "is-in" : ""}`}
-        id="frame1"
-      >
-        <div className="all_box">
-          <Lottie animationData={IndexAnim} />
-          <div className="button_container fade-up-stagger">
-            <div
-              className="btn"
-              onClick={() =>
-                window.open("https://velog.io/@pooh00316", "_blank")
-              }
-            >
-              <img src={velIcon} alt="Velog로 이동" />
-            </div>
-
-            <div
-              className="btn"
-              onClick={() =>
-                window.open("https://github.com/uowllnh", "_blank")
-              }
-            >
-              <img src={gitIcon} alt="github로 이동" />
-            </div>
-          </div>
-        </div>
-
-        <div
-          className={"arrow fade-up-stagger"}
-          onClick={() => scrollToNextSection("frame1")}
-        >
-          <img src={arrow} alt="아래로 이동" width={40} height={40} />
-        </div>
-      </section>
-
-      <section className="section_G" id="frame2">
-        <Lottie animationData={InfoAnim} />
-
-        <section className="absolute inset-0 z-30">
-          <InfoTxt />
-        </section>
-
-        <div className="arrow" onClick={() => scrollToNextSection("frame2")}>
-          <img src={arrow} alt="아래로 이동" width={40} height={40} />
-        </div>
-      </section>
-
-      <section className="section_G" id="frame3">
-        <Lottie animationData={ProjectsAnim} />
-        <section className="projects-overlay">
-          <div className="projects-layout">
-            <div className="project-seed-controls">
-              <p className="text-[14px] text-white">{seedStatus}</p>
-              {import.meta.env.DEV && (
-                <button
-                  type="button"
-                  className="firebase-seed-btn"
-                  onClick={() => seedProjectsMutation.mutate()}
-                  disabled={seedProjectsMutation.isPending}
-                >
-                  Firebase 데이터 업데이트
-                </button>
-              )}
-            </div>
-            <div className="txt_button_container">
-              <button
-                type="button"
-                className={`text-btn ${
-                  selected === "personal" ? "is-active" : "is-inactive"
-                }`}
-                onClick={() => setSelected("personal")}
-              >
-                Single{" "}
-              </button>
-              <button
-                type="button"
-                className={`text-btn ${
-                  selected === "team" ? "is-active" : "is-inactive"
-                }`}
-                onClick={() => setSelected("team")}
-              >
-                Team{" "}
-              </button>
-            </div>
-
-            <ProjectSection selected={selected} />
-          </div>
-        </section>
-
-        <div className="arrow" onClick={() => scrollToNextSection("frame3")}>
-          <img src={arrow} alt="아래로 이동" width={40} height={40} />
-        </div>
-      </section>
-
-      <section
-        ref={s4.ref}
-        className={`section_W ${s4.inView ? "is-in" : ""}`}
-        id="frame4"
-      >
-        <div className="all_box">
-          <Lottie animationData={ThanksAnim} />
-          <div className="button_container" style={{ top: "70%" }}>
-            <div
-              className="btn"
-              onClick={() =>
-                window.open("https://velog.io/@pooh00316", "_blank")
-              }
-            >
-              <img src={velIcon} alt="Velog로 이동" />
-            </div>
-
-            <div
-              className="btn"
-              onClick={() =>
-                window.open("https://github.com/uowllnh", "_blank")
-              }
-            >
-              <img src={gitIcon} alt="github로 이동" />
-            </div>
-          </div>
-        </div>
-
-        <div className="arrow" onClick={() => scrollToNextSection("frame4")}>
-          <img
-            src={arrow}
-            alt="아래로 이동"
-            width={40}
-            height={40}
-            style={{
-              transform: "scaleY(-1) translateX(-50%)",
-              position: "absolute",
-              left: "50%",
-              top: "90%",
-              bottom: "10%",
-            }}
-          />
-        </div>
-      </section>
-
-      <FloatingActions />
+    <div className="site">
+      {!ready && <Preloader onDone={handleLoaded} />}
+      <div className="grain" aria-hidden="true" />
+      <Cursor />
+      <Header />
+      <main>
+        <Hero ready={ready} />
+        <Manifesto />
+        <Marquee />
+        <Works />
+        <About />
+      </main>
+      <Contact />
     </div>
   );
 }

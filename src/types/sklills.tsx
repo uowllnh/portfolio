@@ -14,6 +14,7 @@ const skillLabels = {
   FireBase: "Firebase",
   PhotoShop: "Photoshop",
   Dart: "Dart",
+  Flutter: "Flutter",
 } as const;
 
 export type SkillName = keyof typeof skillLabels;
@@ -27,6 +28,8 @@ const frontendSkills = new Set<SkillName>([
   "ReactNative",
   "Java",
   "Kotlin",
+  "Flutter",
+  "Dart",
 ]);
 
 const backendSkills = new Set<SkillName>(["FireBase"]);
