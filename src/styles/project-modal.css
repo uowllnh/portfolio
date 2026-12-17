@@ -1,0 +1,77 @@
+/* Project modal — detail.css 위에 덮어쓰는 다크 테마 */
+
+.project-modal-backdrop {
+  background: rgba(8, 8, 8, 0.78);
+  backdrop-filter: blur(14px);
+  animation: fade-in 0.4s ease both;
+}
+
+.project-modal-panel {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 28px;
+  animation: panel-in 0.8s var(--ease-out) both;
+}
+
+.project-detail-title {
+  letter-spacing: -0.05em;
+  font-weight: 700;
+}
+
+.project-detail-description,
+.project-detail-copy,
+.project-detail-list {
+  color: #cfcfca;
+}
+
+.project-detail-section > h2::before {
+  content: "— ";
+  color: var(--accent);
+}
+
+.project-detail-bullet {
+  background: var(--accent);
+}
+
+.project-detail-divider {
+  border-bottom-color: var(--line);
+}
+
+.project-detail-card,
+.project-improvement-card {
+  border-color: var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.project-stack h2,
+.project-meta-item span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.page-delete {
+  border-radius: 50%;
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.page-delete:hover {
+  background-color: var(--accent);
+}
+
+.page-delete:hover svg {
+  color: var(--accent-ink) !important;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(80px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
